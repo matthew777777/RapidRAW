@@ -732,6 +732,7 @@ export default function SettingsPanel({
     captureSharpening: appSettings?.captureSharpening ?? 100,
     applyPreprocessingToNonRaws: appSettings?.applyPreprocessingToNonRaws ?? false,
     useAppleRaw9: appSettings?.useAppleRaw9 ?? false,
+    applyDngGainMaps: appSettings?.applyDngGainMaps ?? true,
     removeHotPixels: appSettings?.removeHotPixels ?? true,
   });
   const [restartRequired, setRestartRequired] = useState(false);
@@ -789,16 +790,6 @@ export default function SettingsPanel({
       { value: 'auto', label: t('settings.processing.rawDecodingOptions.auto') },
       { value: 'gpu', label: t('settings.processing.rawDecodingOptions.gpu') },
       { value: 'cpu', label: t('settings.processing.rawDecodingOptions.cpu') },
-    ],
-    [t],
-  );
-
-  const linearRawOptions = useMemo<OptionItem<string>[]>(
-    () => [
-      { value: 'auto', label: t('settings.processing.preprocessing.linearOptions.auto') },
-      { value: 'gamma', label: t('settings.processing.preprocessing.linearOptions.gamma') },
-      { value: 'skip_calib', label: t('settings.processing.preprocessing.linearOptions.skip_calib') },
-      { value: 'gamma_skip_calib', label: t('settings.processing.preprocessing.linearOptions.gamma_skip_calib') },
     ],
     [t],
   );
@@ -876,6 +867,7 @@ export default function SettingsPanel({
       captureSharpening: appSettings?.captureSharpening ?? 100,
       applyPreprocessingToNonRaws: appSettings?.applyPreprocessingToNonRaws ?? false,
       useAppleRaw9: appSettings?.useAppleRaw9 ?? false,
+      applyDngGainMaps: appSettings?.applyDngGainMaps ?? true,
       removeHotPixels: appSettings?.removeHotPixels ?? true,
     });
     setRestartRequired(false);
@@ -903,7 +895,8 @@ export default function SettingsPanel({
         key === 'captureSharpening' ||
         key === 'applyPreprocessingToNonRaws' ||
         key === 'useAppleRaw9' ||
-        key === 'removeHotPixels'
+        key === 'removeHotPixels' ||
+        key === 'applyDngGainMaps'
       ) {
         await invoke('clear_image_caches');
       }
@@ -1605,6 +1598,7 @@ export default function SettingsPanel({
                                   description={t('settings.tagging.maxAiTagsDesc')}
                                 >
                                   <Slider
+                                    fillOrigin="min"
                                     label={t('settings.tagging.amount')}
                                     min={1}
                                     max={20}
@@ -2309,6 +2303,18 @@ export default function SettingsPanel({
                       </SettingItem>
 
                       <SettingItem
+                        inline
+                        label={t('settings.processing.preprocessing.dngGainMaps')}
+                        description={t('settings.processing.preprocessing.dngGainMapsDesc')}
+                      >
+                        <Switch
+                          checked={processingSettings.applyDngGainMaps}
+                          id="dng-gain-maps-toggle"
+                          onChange={(checked) => handleProcessingSettingChange('applyDngGainMaps', checked)}
+                        />
+                      </SettingItem>
+
+                      <SettingItem
                         label={t('settings.processing.preprocessing.colorNr')}
                         description={t('settings.processing.preprocessing.colorNrDesc')}
                       >
@@ -2369,18 +2375,6 @@ export default function SettingsPanel({
                           />
                         </SettingItem>
                       )}
-
-                      <SettingItem
-                        label={t('settings.processing.preprocessing.linearRaw')}
-                        description={t('settings.processing.preprocessing.linearRawDesc')}
-                      >
-                        <Dropdown
-                          onChange={(value: any) => onSettingsChange({ ...appSettings, linearRawMode: value })}
-                          options={linearRawOptions}
-                          value={appSettings?.linearRawMode || 'auto'}
-                          triggerClassName="bg-bg-primary"
-                        />
-                      </SettingItem>
 
                       <div className="space-y-5">
                         <SettingItem

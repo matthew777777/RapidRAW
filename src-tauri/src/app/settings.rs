@@ -584,10 +584,6 @@ impl Default for WorkspaceState {
     }
 }
 
-pub fn default_linear_raw_mode() -> String {
-    "auto".to_string()
-}
-
 pub fn default_enable_baseline_exposure() -> bool {
     true
 }
@@ -716,8 +712,6 @@ pub struct AppSettings {
     pub enable_folder_image_counts: Option<bool>,
     #[serde(default)]
     pub display_edit_icon: Option<bool>,
-    #[serde(default = "default_linear_raw_mode")]
-    pub linear_raw_mode: String,
     #[serde(default)]
     pub enable_xmp_sync: Option<bool>,
     #[serde(default)]
@@ -806,6 +800,8 @@ pub struct AppSettings {
     pub use_apple_raw9: Option<bool>,
     #[serde(default)]
     pub remove_hot_pixels: Option<bool>,
+    #[serde(default)]
+    pub apply_dng_gain_maps: Option<bool>,
     #[serde(default)]
     pub exif_overlay: Option<String>,
     #[serde(default)]
@@ -962,7 +958,6 @@ impl Default for AppSettings {
             high_res_zoom_multiplier: Some(1.0),
             enable_folder_image_counts: Some(false),
             display_edit_icon: Some(true),
-            linear_raw_mode: default_linear_raw_mode(),
             enable_xmp_sync: Some(true),
             create_xmp_if_missing: Some(false),
             is_waveform_visible: Some(false),
@@ -1016,6 +1011,7 @@ impl Default for AppSettings {
             apply_preprocessing_to_non_raws: Some(false),
             use_apple_raw9: Some(false),
             remove_hot_pixels: Some(true),
+            apply_dng_gain_maps: Some(true),
             exif_overlay: Some("off".to_string()),
             language: Some("en".to_string()),
             folder_tree_sort: Some(FolderTreeSort::default()),
